@@ -117,10 +117,14 @@
 
                 <!-- Aktif Kullanıcı Özeti (Masaüstü) -->
                 <div class="flex items-center gap-2 text-xs font-medium opacity-80">
-                    <span id="active-user-greeting" class="hidden md:inline-flex items-center gap-1.5">
-                        <i data-lucide="sparkles" class="w-4 h-4"></i>
-                        Hoş geldin, Hatice!
-                    </span>
+                    <button onclick="triggerAvatarUpload()" class="relative group flex items-center gap-1.5" title="Profil Fotoğrafı Yükle">
+                        <img id="active-user-avatar" src="" alt="Profil" class="w-8 h-8 rounded-full object-cover border border-black/15 hidden">
+                        <div id="active-user-avatar-fallback" class="w-8 h-8 rounded-full bg-black/10 flex items-center justify-center font-bold text-xs">H</div>
+                        <span id="active-user-greeting" class="hidden md:inline-flex items-center gap-1">
+                            Hoş geldin, Hatice!
+                        </span>
+                    </button>
+                    <input type="file" id="avatar-file-input" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
                     <button onclick="openSetPasswordModal()" class="px-2.5 py-1.5 rounded-xl bg-black/5 hover:bg-black/10 transition flex items-center gap-1 text-xs font-semibold" title="Şifre Belirle / Değiştir">
                         <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
                         <span class="hidden sm:inline">Şifre</span>
@@ -129,8 +133,8 @@
             </div>
         </header>
 
-        <!-- Şifre Giriş Modalı (Kullanıcı Geçişinde Sorulur) -->
-        <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-sm p-4">
+        <!-- Şifre Giriş Modalı (Kullanıcı Geçişinde Sorulur - Tamamen Opak Arka Plan) -->
+        <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950 p-4">
             <div class="bg-white rounded-3xl shadow-2xl border border-black/10 w-full max-w-sm p-6 text-slate-900">
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-base font-bold flex items-center gap-2">
@@ -178,8 +182,6 @@
 
         <!-- Ana İçerik Alanı -->
         <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-6 space-y-6">
-        <!-- Ana İçerik Alanı -->
-        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
             <!-- Üst İstatistik / Özet Kartları -->
             <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -198,7 +200,7 @@
                         <div class="p-2 rounded-xl bg-black/5"><i data-lucide="users" class="w-4 h-4"></i></div>
                     </div>
                     <div id="stat-group-total" class="text-2xl sm:text-3xl font-extrabold">0</div>
-                    <div class="text-[11px] opacity-60 mt-1">Grupçe çözülen soru</div>
+                    <div class="text-[11px] opacity-60 mt-1">Grupça çözülen soru</div>
                 </div>
 
                 <div class="theme-card rounded-3xl p-4 sm:p-5 border shadow-sm">
@@ -354,6 +356,35 @@
                         </div>
                     </section>
 
+                    <!-- 3.5. Ders Çalışma Müzik Çaları & Çalma Listesi -->
+                    <section class="theme-card rounded-3xl p-5 sm:p-6 border shadow-sm space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-base font-bold flex items-center gap-2">
+                                    <i data-lucide="music" class="w-5 h-5 text-rose-500"></i>
+                                    Çalma Listem
+                                </h2>
+                                <p class="text-[11px] opacity-65">Cihazından müzik yükle, ders çalışırken dinle.</p>
+                            </div>
+                            <button onclick="document.getElementById('music-file-input').click()" class="px-3 py-1.5 rounded-xl bg-black/5 hover:bg-black/10 text-xs font-semibold flex items-center gap-1.5 transition shrink-0">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Müzik Ekle
+                            </button>
+                            <input type="file" id="music-file-input" accept="audio/*" multiple class="hidden" onchange="handleMusicUpload(event)">
+                        </div>
+
+                        <div id="current-track-box" class="p-3 rounded-2xl bg-black/[0.03] border border-black/10 flex flex-col gap-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="current-track-name" class="text-xs font-bold truncate">Henüz şarkı seçilmedi</span>
+                                <button onclick="togglePlayPause()" id="btn-play-pause" class="px-3 py-1 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:opacity-90 transition shrink-0">Çal</button>
+                            </div>
+                            <audio id="audio-player" controls class="w-full h-8"></audio>
+                        </div>
+
+                        <div id="playlist-container" class="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                            <!-- JavaScript ile doldurulacak -->
+                        </div>
+                    </section>
+
                     <!-- 4. Mesajlaşma Arayüzü (HAM❤️ + Özel Sohbetler) -->
                     <section class="theme-card rounded-3xl border shadow-sm flex flex-col h-[500px] overflow-hidden">
                         <!-- Sohbet Başlığı -->
@@ -376,19 +407,74 @@
                             <!-- JavaScript ile doldurulacak -->
                         </div>
 
-                        <!-- Mesaj Yazma Alanı -->
-                        <form id="chat-form" onsubmit="sendMessage(event)" class="p-3 border-t border-black/10 flex gap-2 bg-white/60">
-                            <input id="chat-input" type="text" required placeholder="Bir mesaj yaz..." class="flex-1 px-4 py-2.5 rounded-2xl border border-black/10 bg-white text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
-                            <button type="submit" id="btn-send-msg" class="px-4 py-2.5 rounded-2xl text-white font-semibold shadow-sm transition hover:opacity-90 active:scale-95 flex items-center justify-center">
+                        <!-- Mesaj Gönderme Formu -->
+                        <form id="chat-form" onsubmit="sendMessage(event)" class="p-3 border-t border-black/10 bg-white/80 flex items-center gap-2">
+                            <input id="chat-input" type="text" required placeholder="Bir mesaj yaz..." class="flex-1 px-3.5 py-2 rounded-xl border border-black/10 bg-white text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                            <button type="submit" id="btn-send-msg" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-slate-800 hover:opacity-90 active:scale-95 transition flex items-center gap-1.5 shrink-0">
                                 <i data-lucide="send" class="w-4 h-4"></i>
+                                <span>Gönder</span>
                             </button>
                         </form>
                     </section>
-
                 </div>
             </div>
         </main>
     </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        let db = null;
+        let auth = null;
+        let currentCloudUser = null;
+        let syncDocRef = null;
+
+        window.initCloudSync = async function () {
+            if (!firebaseConfig) return;
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentCloudUser = auth.currentUser;
+                if (!currentCloudUser) return;
+
+                // RULE 1: /artifacts/{appId}/public/data/{collectionName}/{docId}
+                syncDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'ham_sync', 'shared_state');
+
+                onSnapshot(syncDocRef, (snap) => {
+                    if (snap.exists() && typeof window.applyCloudState === 'function') {
+                        window.applyCloudState(snap.data());
+                    }
+                }, (err) => {
+                    console.warn('Canlı senkronizasyon hatası:', err);
+                });
+            } catch (err) {
+                console.warn('Bulut bağlantısı kurulamadı:', err);
+            }
+        };
+
+        window.pushCloudState = async function (payload) {
+            if (!currentCloudUser || !syncDocRef) return;
+            try {
+                await setDoc(syncDocRef, {
+                    ...payload,
+                    updatedAt: Date.now()
+                }, { merge: true });
+            } catch (err) {
+                console.warn('Bulut kaydı başarısız:', err);
+            }
+        };
+    </script>
 
     <script>
         // ==========================================
@@ -397,86 +483,92 @@
         const THEMES = {
             Hatice: {
                 body: 'bg-slate-50 text-slate-900',
-                header: 'bg-white/80 border-slate-200 text-slate-900',
-                logoBadge: 'bg-slate-100',
+                header: 'bg-white/80 border-slate-200',
+                logoBadge: 'bg-rose-100 text-rose-600',
                 card: 'bg-white border-slate-200/80',
                 btnPrimary: 'bg-slate-800 hover:bg-slate-900',
                 activeUserBtn: 'bg-white text-slate-900 shadow-sm',
                 activeTab: 'bg-slate-800 text-white shadow-sm',
                 progressBar: 'bg-slate-700',
-                avatarBg: 'bg-slate-800 text-white',
+                avatarBg: 'bg-slate-200 text-slate-800',
                 bubbleMine: 'bg-slate-800 text-white',
-                bubbleOther: 'bg-white text-slate-800 border border-slate-200'
+                bubbleOther: 'bg-white border border-slate-200 text-slate-800'
             },
             Asude: {
-                body: 'bg-purple-50 text-purple-950',
-                header: 'bg-purple-100/80 border-purple-200 text-purple-950',
-                logoBadge: 'bg-purple-200',
-                card: 'bg-white/90 border-purple-200/80',
+                body: 'bg-gradient-to-br from-purple-50 via-fuchsia-50/70 to-violet-100 text-purple-950',
+                header: 'bg-purple-100/80 border-purple-200',
+                logoBadge: 'bg-purple-600 text-white',
+                card: 'bg-white/95 border-purple-200/80',
                 btnPrimary: 'bg-purple-600 hover:bg-purple-700',
                 activeUserBtn: 'bg-purple-600 text-white shadow-sm',
                 activeTab: 'bg-purple-600 text-white shadow-sm',
                 progressBar: 'bg-purple-600',
-                avatarBg: 'bg-purple-600 text-white',
+                avatarBg: 'bg-purple-200 text-purple-900',
                 bubbleMine: 'bg-purple-600 text-white',
-                bubbleOther: 'bg-white text-purple-950 border border-purple-200'
+                bubbleOther: 'bg-white border border-purple-200 text-purple-950'
             },
             Meyra: {
                 body: 'bg-gradient-to-br from-pink-100 via-rose-50 to-sky-100 text-slate-800',
-                header: 'bg-white/75 border-pink-200/70 text-slate-800',
-                logoBadge: 'bg-gradient-to-r from-pink-200 to-sky-200',
-                card: 'bg-white/95 border-pink-200/60',
+                header: 'bg-white/75 border-pink-200/70',
+                logoBadge: 'bg-gradient-to-r from-pink-400 to-sky-400 text-white',
+                card: 'bg-white/90 border-pink-200/60',
                 btnPrimary: 'bg-gradient-to-r from-pink-400 to-sky-400 hover:from-pink-500 hover:to-sky-500',
                 activeUserBtn: 'bg-gradient-to-r from-pink-400 to-sky-400 text-white shadow-sm',
                 activeTab: 'bg-gradient-to-r from-pink-400 to-sky-400 text-white shadow-sm',
                 progressBar: 'bg-gradient-to-r from-pink-400 to-sky-400',
-                avatarBg: 'bg-gradient-to-r from-pink-400 to-sky-400 text-white',
+                avatarBg: 'bg-pink-200 text-pink-900',
                 bubbleMine: 'bg-gradient-to-r from-pink-400 to-sky-400 text-white',
-                bubbleOther: 'bg-white text-slate-800 border border-sky-200'
+                bubbleOther: 'bg-white border border-pink-200/70 text-slate-800'
             }
         };
 
+        // 2. UYGULAMA DURUMU (STATE) + CANLI BULUT SENKRONİZASYONU
         // ==========================================
-        // 2. UYGULAMA DURUMU (STATE) + OTOMATİK KAYIT
-        // ==========================================
-        const STORAGE_KEY = 'ham_ders_takip_v1';
-
         let currentUser = 'Hatice';
         let activeChat = 'HAM❤️';
         let goals = [];
         let homeworks = [];
         let messages = [];
         let userPasswords = { Hatice: '', Asude: '', Meyra: '' };
+        let userAvatars = { Hatice: '', Asude: '', Meyra: '' };
+        let playlist = [];
+        let currentTrackIndex = -1;
         let pendingSwitchUser = null;
+        let isApplyingCloud = false;
 
         function saveData() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            if (isApplyingCloud) return;
+            if (typeof window.pushCloudState === 'function') {
+                window.pushCloudState({
                     goals,
                     homeworks,
                     messages,
-                    userPasswords
-                }));
-            } catch (e) {
-                console.warn('Kayıt yapılamadı:', e);
+                    userPasswords,
+                    userAvatars
+                });
             }
         }
 
-        function loadData() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return;
-                const data = JSON.parse(raw);
-                if (Array.isArray(data.goals)) goals = data.goals;
-                if (Array.isArray(data.homeworks)) homeworks = data.homeworks;
-                if (Array.isArray(data.messages)) messages = data.messages;
-                if (data.userPasswords && typeof data.userPasswords === 'object') {
-                    userPasswords = { Hatice: '', Asude: '', Meyra: '', ...data.userPasswords };
-                }
-            } catch (e) {
-                console.warn('Kayıt okunamadı:', e);
+        window.applyCloudState = function (data) {
+            if (!data) return;
+            isApplyingCloud = true;
+            if (Array.isArray(data.goals)) goals = data.goals;
+            if (Array.isArray(data.homeworks)) homeworks = data.homeworks;
+            if (Array.isArray(data.messages)) messages = data.messages;
+            if (data.userPasswords && typeof data.userPasswords === 'object') {
+                userPasswords = { Hatice: '', Asude: '', Meyra: '', ...data.userPasswords };
             }
-        }
+            if (data.userAvatars && typeof data.userAvatars === 'object') {
+                userAvatars = { Hatice: '', Asude: '', Meyra: '', ...data.userAvatars };
+            }
+            renderActiveAvatar();
+            renderGoals();
+            renderHomeworks();
+            renderStatsAndLeaderboard();
+            renderChat();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            isApplyingCloud = false;
+        };
 
         // 3. YARDIMCI FONKSİYONLAR
         // ==========================================
@@ -554,50 +646,178 @@
 
             const greeting = document.getElementById('active-user-greeting');
             if (greeting) greeting.textContent = `Hoş geldin, ${currentUser}!`;
+            renderActiveAvatar();
         }
 
-        function switchUser(user) {
-            if (!THEMES[user] || user === currentUser) return;
-            if (userPasswords[user]) {
-                pendingSwitchUser = user;
-                document.getElementById('login-modal-user').textContent = user;
+        function triggerAvatarUpload() {
+            document.getElementById('avatar-file-input').click();
+        }
+
+        function handleAvatarUpload(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                userAvatars[currentUser] = ev.target.result;
+                saveData();
+                renderActiveAvatar();
+                renderStatsAndLeaderboard();
+                showToast('Profil fotoğrafın güncellendi!');
+            };
+            reader.readAsDataURL(file);
+            e.target.value = '';
+        }
+
+        function renderActiveAvatar() {
+            const img = document.getElementById('active-user-avatar');
+            const fallback = document.getElementById('active-user-avatar-fallback');
+            if (!img || !fallback) return;
+            const src = userAvatars[currentUser];
+            if (src) {
+                img.src = src;
+                img.classList.remove('hidden');
+                fallback.classList.add('hidden');
+            } else {
+                img.classList.add('hidden');
+                fallback.classList.remove('hidden');
+                fallback.textContent = currentUser[0];
+            }
+        }
+
+        // ==========================================
+        // 4.5. MÜZİK ÇALAR & ÇALMA LİSTESİ
+        // ==========================================
+        function handleMusicUpload(e) {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+            files.forEach(file => {
+                const url = URL.createObjectURL(file);
+                playlist.push({
+                    id: Date.now() + Math.random(),
+                    name: file.name.replace(/\.[^/.]+$/, ''),
+                    url
+                });
+            });
+            e.target.value = '';
+            renderPlaylist();
+            if (currentTrackIndex === -1 && playlist.length > 0) {
+                playTrack(0);
+            }
+            showToast(`${files.length} müzik çalma listesine eklendi!`);
+        }
+
+        function playTrack(index) {
+            if (index < 0 || index >= playlist.length) return;
+            currentTrackIndex = index;
+            const track = playlist[index];
+            const audio = document.getElementById('audio-player');
+            const nameEl = document.getElementById('current-track-name');
+            const btn = document.getElementById('btn-play-pause');
+            if (!audio || !nameEl) return;
+            audio.src = track.url;
+            nameEl.textContent = track.name;
+            audio.play().catch(() => {});
+            if (btn) btn.textContent = 'Duraklat';
+            renderPlaylist();
+        }
+
+        function togglePlayPause() {
+            const audio = document.getElementById('audio-player');
+            const btn = document.getElementById('btn-play-pause');
+            if (!audio || currentTrackIndex === -1) {
+                if (playlist.length > 0) playTrack(0);
+                else showToast('Önce cihazından müzik ekle.');
+                return;
+            }
+            if (audio.paused) {
+                audio.play().catch(() => {});
+                if (btn) btn.textContent = 'Duraklat';
+            } else {
+                audio.pause();
+                if (btn) btn.textContent = 'Çal';
+            }
+        }
+
+        function removeTrack(index) {
+            if (index < 0 || index >= playlist.length) return;
+            playlist.splice(index, 1);
+            if (currentTrackIndex === index) {
+                const audio = document.getElementById('audio-player');
+                if (audio) {
+                    audio.pause();
+                    audio.src = '';
+                }
+                currentTrackIndex = -1;
+                const nameEl = document.getElementById('current-track-name');
+                if (nameEl) nameEl.textContent = 'Henüz şarkı seçilmedi';
+                const btn = document.getElementById('btn-play-pause');
+                if (btn) btn.textContent = 'Çal';
+            } else if (currentTrackIndex > index) {
+                currentTrackIndex--;
+            }
+            renderPlaylist();
+        }
+
+        function renderPlaylist() {
+            const container = document.getElementById('playlist-container');
+            if (!container) return;
+            if (playlist.length === 0) {
+                container.innerHTML = `<div class="text-center py-3 text-xs opacity-50">Çalma listen boş. Yukarıdan müzik ekle.</div>`;
+                return;
+            }
+            container.innerHTML = playlist.map((track, idx) => {
+                const isActive = idx === currentTrackIndex;
+                return `
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-black/10 ${isActive ? 'bg-rose-50 border-rose-200' : 'bg-white/70'}">
+                    <button onclick="playTrack(${idx})" class="flex-1 min-w-0 text-left flex items-center gap-2">
+                        <span class="text-xs font-bold ${isActive ? 'text-rose-600' : 'opacity-60'}">${isActive ? '▶' : idx + 1 + '.'}</span>
+                        <span class="text-xs font-semibold truncate">${escapeHtml(track.name)}</span>
+                    </button>
+                    <button onclick="removeTrack(${idx})" class="text-slate-400 hover:text-red-500 transition text-xs px-1" title="Kaldır">✕</button>
+                </div>`;
+            }).join('');
+        }
+
+        // ==========================================
+        // 5. KULLANICI GEÇİŞİ & ŞİFRE MODALLARI
+        // ==========================================
+        function switchUser(name) {
+            if (name === currentUser) return;
+            if (userPasswords[name]) {
+                pendingSwitchUser = name;
+                document.getElementById('login-modal-user').textContent = name;
                 document.getElementById('login-password-input').value = '';
                 document.getElementById('login-error-msg').classList.add('hidden');
                 const modal = document.getElementById('login-modal');
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
-                setTimeout(() => document.getElementById('login-password-input').focus(), 50);
-                lucide.createIcons();
                 return;
             }
-            completeUserSwitch(user);
-        }
-
-        function completeUserSwitch(user) {
-            currentUser = user;
-            if (activeChat === currentUser) {
-                activeChat = 'HAM❤️';
-            }
+            currentUser = name;
+            activeChat = 'HAM❤️';
             applyTheme();
             renderAll();
-            showToast(`${user} hesabına geçildi.`);
+            showToast(`${name} hesabına geçildi!`);
         }
 
         function closeLoginModal() {
-            pendingSwitchUser = null;
             const modal = document.getElementById('login-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            pendingSwitchUser = null;
         }
 
         function verifyLoginPassword(e) {
             e.preventDefault();
             if (!pendingSwitchUser) return;
-            const entered = document.getElementById('login-password-input').value;
-            if (entered === userPasswords[pendingSwitchUser]) {
-                const target = pendingSwitchUser;
+            const input = document.getElementById('login-password-input').value;
+            if (input === userPasswords[pendingSwitchUser]) {
+                currentUser = pendingSwitchUser;
+                activeChat = 'HAM❤️';
                 closeLoginModal();
-                completeUserSwitch(target);
+                applyTheme();
+                renderAll();
+                showToast(`${currentUser} hesabına geçildi!`);
             } else {
                 document.getElementById('login-error-msg').classList.remove('hidden');
             }
@@ -609,8 +829,6 @@
             const modal = document.getElementById('set-password-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            setTimeout(() => document.getElementById('set-password-input').focus(), 50);
-            lucide.createIcons();
         }
 
         function closeSetPasswordModal() {
@@ -621,39 +839,17 @@
 
         function saveUserPassword(e) {
             e.preventDefault();
-            const val = document.getElementById('set-password-input').value;
+            const val = document.getElementById('set-password-input').value.trim();
             userPasswords[currentUser] = val;
+            saveData();
             closeSetPasswordModal();
-            showToast(val ? `${currentUser} için şifre kaydedildi 🔒` : `${currentUser} şifresi kaldırıldı.`);
+            showToast(val ? `${currentUser} için şifre kaydedildi!` : `${currentUser} şifresi kaldırıldı!`);
         }
 
         // ==========================================
-        // 5. DASHBOARD / SORU PLANLARI (HAFTALIK TABLO)
+        // 6. HAFTALIK SORU PLANI & ÖDEV PANOSU
         // ==========================================
         const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
-
-        function toggleWeeklyFullscreen() {
-            const section = document.getElementById('weekly-plan-section');
-            const label = document.getElementById('fullscreen-label');
-            const btn = document.getElementById('btn-weekly-fullscreen');
-            const isFull = section.classList.toggle('weekly-fullscreen');
-
-            if (isFull) {
-                label.textContent = 'Küçült';
-                btn.querySelector('i')?.setAttribute('data-lucide', 'minimize-2');
-            } else {
-                label.textContent = 'Tam Ekran';
-                btn.querySelector('i')?.setAttribute('data-lucide', 'maximize-2');
-            }
-            lucide.createIcons();
-        }
-
-        function printWeeklyPlan() {
-            showToast('Yazdırma / PDF kaydetme penceresi açılıyor...');
-            setTimeout(() => {
-                window.print();
-            }, 300);
-        }
 
         function openGoalModal(day) {
             document.getElementById('goal-day').value = day;
@@ -661,8 +857,6 @@
             const modal = document.getElementById('goal-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            setTimeout(() => document.getElementById('goal-book').focus(), 50);
-            lucide.createIcons();
         }
 
         function closeGoalModal() {
@@ -686,37 +880,26 @@
                 subject,
                 book,
                 pages,
-                count: '',
-                completed: false
+                count: 0,
+                done: false
             });
-
-            document.getElementById('goal-book').value = '';
-            document.getElementById('goal-pages').value = '';
+            document.getElementById('goal-form').reset();
             closeGoalModal();
             renderAll();
-            showToast(`${day} gününe soru planı eklendi!`);
+            showToast(`${day} planına eklendi!`);
         }
 
-        function toggleGoalHeart(id) {
-            const goal = goals.find(g => g.id === id);
-            if (!goal) return;
-
-            const inputEl = document.getElementById(`goal-count-${id}`);
-            if (!goal.completed) {
-                const val = parseInt(inputEl ? inputEl.value : goal.count, 10);
-                if (!val || val <= 0) {
-                    showToast('Lütfen kalbe basmadan önce çözdüğün soru sayısını yaz!');
-                    if (inputEl) inputEl.focus();
-                    return;
-                }
-                goal.count = val;
-                goal.completed = true;
-                showToast(`Harika! +${val} soru eklendi ❤️`);
-            } else {
-                goal.completed = false;
-                showToast('Soru tamamlandı işaretinden kaldırıldı.');
+        function toggleGoalDone(id) {
+            const g = goals.find(item => item.id === id && item.user === currentUser);
+            if (!g) return;
+            const input = document.getElementById(`goal-count-${id}`);
+            if (input) {
+                const parsed = parseInt(input.value, 10);
+                if (!isNaN(parsed) && parsed >= 0) g.count = parsed;
             }
+            g.done = !g.done;
             renderAll();
+            showToast(g.done ? 'Tebrikler! Soru tamamlandı ❤️' : 'Tekrar bekleyenlere alındı.');
         }
 
         function deleteGoal(id) {
@@ -725,85 +908,69 @@
             showToast('Plan silindi.');
         }
 
-        function renderGoals() {
-            const container = document.getElementById('weekly-goals-grid');
-            // Herkes sadece kendi planlarını görebilir
-            const myGoals = goals.filter(g => g.user === currentUser);
+        function toggleWeeklyFullscreen() {
+            const sec = document.getElementById('weekly-plan-section');
+            const label = document.getElementById('fullscreen-label');
+            const isFull = sec.classList.toggle('weekly-fullscreen');
+            label.textContent = isFull ? 'Küçült' : 'Tam Ekran';
+        }
 
-            container.innerHTML = DAYS.map(day => {
+        function printWeeklyPlan() {
+            window.print();
+        }
+
+        function renderGoals() {
+            const grid = document.getElementById('weekly-goals-grid');
+            if (!grid) return;
+            const myGoals = goals.filter(g => g.user === currentUser);
+            grid.innerHTML = DAYS.map(day => {
                 const dayGoals = myGoals.filter(g => g.day === day);
-                const cardsHtml = dayGoals.map(g => `
-                    <div class="p-2.5 rounded-xl border border-black/10 bg-white shadow-sm space-y-2 transition ${g.completed ? 'bg-black/[0.03] opacity-85' : ''}">
-                        <div class="flex items-start justify-between gap-1.5">
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/5">${escapeHtml(g.subject)}</span>
-                            <button onclick="deleteGoal(${g.id})" class="text-slate-300 hover:text-red-500 transition" title="Sil">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                            </button>
+                const cards = dayGoals.map(g => `
+                    <div class="p-2.5 rounded-xl border border-black/10 bg-white shadow-sm space-y-2">
+                        <div class="flex items-start justify-between gap-1">
+                            <div>
+                                <div class="text-[11px] font-bold text-slate-800">${escapeHtml(g.subject)}</div>
+                                <div class="text-[11px] text-slate-500">${escapeHtml(g.book)} • ${escapeHtml(g.pages)}</div>
+                            </div>
+                            <button onclick="deleteGoal(${g.id})" class="text-slate-300 hover:text-rose-500 text-xs no-print" title="Sil">✕</button>
                         </div>
-                        <div>
-                            <div class="text-xs font-bold leading-snug ${g.completed ? 'line-through opacity-70' : ''}">${escapeHtml(g.book)}</div>
-                            <div class="text-[11px] opacity-65 mt-0.5">${escapeHtml(g.pages)}</div>
-                        </div>
-                        <div class="flex items-center gap-1.5 pt-1 border-t border-black/5">
-                            <input 
-                                id="goal-count-${g.id}" 
-                                type="number" 
-                                min="1" 
-                                placeholder="Soru?" 
-                                value="${g.count}"
-                                ${g.completed ? 'disabled' : ''}
-                                class="flex-1 min-w-0 px-2 py-1 text-[11px] font-semibold text-center rounded-lg border border-black/15 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-400 disabled:bg-black/5"
-                            >
-                            <button 
-                                onclick="toggleGoalHeart(${g.id})" 
-                                title="Çözünce kalbe bas"
-                                class="w-7 h-7 shrink-0 rounded-lg flex items-center justify-center transition border ${g.completed ? 'bg-rose-50 border-rose-200 text-rose-500 heart-pop' : 'bg-white border-black/10 text-slate-400 hover:text-rose-500 hover:border-rose-200'}"
-                            >
-                                <i data-lucide="heart" class="w-3.5 h-3.5 ${g.completed ? 'fill-rose-500 text-rose-500' : ''}"></i>
+                        <div class="flex items-center gap-1.5">
+                            <input id="goal-count-${g.id}" type="number" min="0" value="${g.count || ''}" placeholder="Soru" class="w-16 px-2 py-1 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-rose-400">
+                            <button onclick="toggleGoalDone(${g.id})" class="flex-1 py-1 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition ${g.done ? 'bg-rose-500 text-white heart-pop' : 'bg-black/5 text-slate-700 hover:bg-rose-100 hover:text-rose-600'}">
+                                ${g.done ? '❤️ Çözüldü' : '🤍 Tamamla'}
                             </button>
                         </div>
                     </div>
                 `).join('');
 
                 return `
-                <div class="rounded-2xl border border-black/10 bg-black/[0.02] p-2.5 flex flex-col gap-2">
-                    <div class="flex items-center justify-between px-1 pb-1 border-b border-black/5">
-                        <span class="text-xs font-extrabold tracking-tight">${day}</span>
-                        <span class="text-[10px] font-semibold opacity-55">${dayGoals.length} plan</span>
+                <div class="rounded-2xl border border-black/10 bg-black/[0.02] p-2.5 flex flex-col gap-2 min-h-[140px]">
+                    <div class="flex items-center justify-between border-b border-black/10 pb-1.5">
+                        <span class="text-xs font-bold">${day}</span>
+                        <span class="text-[10px] font-semibold opacity-60">${dayGoals.length} plan</span>
                     </div>
                     <div class="flex-1 space-y-2">
-                        ${cardsHtml}
-                        <button 
-                            onclick="openGoalModal('${day}')" 
-                            class="w-full py-3 px-2 rounded-xl border-2 border-dashed border-black/15 text-xs font-semibold opacity-60 hover:opacity-100 hover:bg-white/70 hover:border-black/25 transition flex items-center justify-center gap-1"
-                        >
-                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Ekle
-                        </button>
+                        ${cards}
                     </div>
+                    <button onclick="openGoalModal('${day}')" class="w-full py-1.5 rounded-xl border border-dashed border-black/20 hover:bg-black/5 text-xs font-semibold opacity-70 hover:opacity-100 transition no-print">+ Ekle</button>
                 </div>`;
             }).join('');
-
-            lucide.createIcons();
         }
 
-        // ==========================================
-        // 6. ORTAK ÖDEV PANOSU
-        // ==========================================
         function addHomework(e) {
             e.preventDefault();
             const title = document.getElementById('hw-title').value.trim();
             const due = document.getElementById('hw-due').value.trim();
             if (!title || !due) return;
 
-            homeworks.unshift({
+            homeworks.push({
                 id: Date.now(),
                 title,
                 due,
                 author: currentUser,
                 doneBy: []
             });
-            document.getElementById('hw-title').value = '';
-            document.getElementById('hw-due').value = '';
+            document.getElementById('homework-form').reset();
             renderAll();
             showToast('Ödev panoya asıldı!');
         }
@@ -811,93 +978,88 @@
         function toggleHomeworkDone(id) {
             const hw = homeworks.find(h => h.id === id);
             if (!hw) return;
-            if (hw.doneBy.includes(currentUser)) {
-                hw.doneBy = hw.doneBy.filter(u => u !== currentUser);
-            } else {
-                hw.doneBy.push(currentUser);
-                showToast('Ödevi tamamladın! 🎉');
-            }
-            renderHomeworks();
+            if (!Array.isArray(hw.doneBy)) hw.doneBy = [];
+            const idx = hw.doneBy.indexOf(currentUser);
+            if (idx === -1) hw.doneBy.push(currentUser);
+            else hw.doneBy.splice(idx, 1);
+            renderAll();
         }
 
         function deleteHomework(id) {
             homeworks = homeworks.filter(h => h.id !== id);
             renderAll();
+            showToast('Ödev kaldırıldı.');
         }
 
         function renderHomeworks() {
             const container = document.getElementById('homework-list');
+            if (!container) return;
             if (homeworks.length === 0) {
-                container.innerHTML = `<div class="col-span-full text-center py-6 opacity-60 text-sm">Pano şu an boş.</div>`;
+                container.innerHTML = `<div class="col-span-full text-center py-6 text-xs opacity-50">Panoda henüz ödev yok. İlk ödevi yukarıdan ekle!</div>`;
                 return;
             }
-            container.innerHTML = homeworks.map(h => {
-                const isDoneByMe = h.doneBy.includes(currentUser);
+            container.innerHTML = homeworks.map(hw => {
+                const isDone = (hw.doneBy || []).includes(currentUser);
                 return `
-                <div class="p-4 rounded-2xl border border-black/10 bg-amber-50/60 flex flex-col justify-between gap-3">
-                    <div>
-                        <div class="flex items-start justify-between gap-2">
-                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-200/70 text-amber-900">📌 ${escapeHtml(h.author)} ekledi</span>
-                            <button onclick="deleteHomework(${h.id})" class="text-slate-400 hover:text-red-500 transition">
-                                <i data-lucide="x" class="w-4 h-4"></i>
-                            </button>
+                <div class="p-3.5 rounded-2xl border border-black/10 bg-white/80 flex flex-col justify-between gap-2 shadow-sm">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="text-sm font-bold ${isDone ? 'line-through opacity-50' : ''}">${escapeHtml(hw.title)}</div>
+                            <div class="text-[11px] opacity-60">Son gün: ${escapeHtml(hw.due)} • Ekleyen: ${hw.author}</div>
                         </div>
-                        <h3 class="font-bold text-sm mt-2 text-slate-900 ${isDoneByMe ? 'line-through opacity-60' : ''}">${escapeHtml(h.title)}</h3>
-                        <p class="text-xs text-slate-600 mt-1 flex items-center gap-1">
-                            <i data-lucide="clock" class="w-3 h-3"></i> ${escapeHtml(h.due)}
-                        </p>
+                        <button onclick="deleteHomework(${hw.id})" class="text-slate-300 hover:text-rose-500 text-xs" title="Sil">✕</button>
                     </div>
-                    <div class="flex items-center justify-between pt-2 border-t border-black/5">
-                        <div class="flex -space-x-1.5">
-                            ${h.doneBy.map(u => `<span title="${u} yaptı" class="w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center ring-2 ring-white ${THEMES[u].avatarBg}">${u[0]}</span>`).join('')}
-                            ${h.doneBy.length === 0 ? '<span class="text-[11px] text-slate-400">Henüz yapan yok</span>' : ''}
-                        </div>
-                        <button onclick="toggleHomeworkDone(${h.id})" class="text-xs font-semibold px-2.5 py-1 rounded-lg transition ${isDoneByMe ? 'bg-emerald-100 text-emerald-700' : 'bg-white border border-black/10 text-slate-700 hover:bg-black/5'}">
-                            ${isDoneByMe ? '✓ Yaptım' : 'Yaptım İşaretle'}
-                        </button>
-                    </div>
+                    <button onclick="toggleHomeworkDone(${hw.id})" class="w-full py-1.5 rounded-xl text-xs font-semibold transition ${isDone ? 'bg-emerald-500 text-white' : 'bg-black/5 hover:bg-black/10'}">
+                        ${isDone ? '✓ Yaptım' : 'Yaptım olarak işaretle'}
+                    </button>
                 </div>`;
             }).join('');
-            lucide.createIcons();
         }
 
         // ==========================================
-        // 7. SIRALAMA TABLOSU & İSTATİSTİKLER
+        // 7. İSTATİSTİKLER, SIRALAMA & SOHBET
         // ==========================================
-        function getUserTotals() {
-            const totals = { Hatice: 0, Asude: 0, Meyra: 0 };
-            goals.forEach(g => {
-                if (g.completed && Number(g.count) > 0) {
-                    totals[g.user] = (totals[g.user] || 0) + Number(g.count);
-                }
-            });
-            return totals;
+        function switchChat(tab) {
+            activeChat = tab;
+            renderChat();
         }
 
         function renderStatsAndLeaderboard() {
-            const totals = getUserTotals();
-            const myTotal = totals[currentUser] || 0;
-            const groupTotal = Object.values(totals).reduce((a, b) => a + b, 0);
-            const pendingCount = goals.filter(g => !g.completed).length;
+            const users = ['Hatice', 'Asude', 'Meyra'];
+            const scores = { Hatice: 0, Asude: 0, Meyra: 0 };
+            goals.forEach(g => {
+                if (g.done && scores[g.user] !== undefined) {
+                    scores[g.user] += Number(g.count) || 0;
+                }
+            });
+
+            const myTotal = scores[currentUser] || 0;
+            const groupTotal = scores.Hatice + scores.Asude + scores.Meyra;
+            const pendingGoals = goals.filter(g => g.user === currentUser && !g.done).length;
 
             document.getElementById('stat-my-total').textContent = myTotal;
             document.getElementById('stat-group-total').textContent = groupTotal;
-            document.getElementById('stat-pending-goals').textContent = pendingCount;
+            document.getElementById('stat-pending-goals').textContent = pendingGoals;
             document.getElementById('stat-homework-count').textContent = homeworks.length;
 
-            const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
-            const maxScore = Math.max(sorted[0][1], 1);
+            const lbContainer = document.getElementById('leaderboard-list');
+            if (!lbContainer) return;
+            const sorted = users.map(u => [u, scores[u]]).sort((a, b) => b[1] - a[1]);
+            const maxScore = Math.max(1, sorted[0][1]);
             const medals = ['🥇', '🥈', '🥉'];
 
-            const lbContainer = document.getElementById('leaderboard-list');
             lbContainer.innerHTML = sorted.map(([name, score], idx) => {
                 const percent = Math.round((score / maxScore) * 100);
                 const t = THEMES[name];
+                const avatarHtml = userAvatars[name]
+                    ? `<img src="${userAvatars[name]}" alt="${name}" class="w-6 h-6 rounded-full object-cover border border-black/10">`
+                    : `<span class="w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center ${t.avatarBg}">${name[0]}</span>`;
                 return `
                 <div class="p-3 rounded-2xl border border-black/10 ${name === currentUser ? 'bg-black/[0.04]' : 'bg-white/60'}">
                     <div class="flex items-center justify-between mb-1.5">
                         <div class="flex items-center gap-2">
                             <span class="text-lg">${medals[idx]}</span>
+                            ${avatarHtml}
                             <span class="font-bold text-sm">${name}</span>
                             ${name === currentUser ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-black/10 font-semibold">Sen</span>' : ''}
                         </div>
@@ -908,14 +1070,6 @@
                     </div>
                 </div>`;
             }).join('');
-        }
-
-        // ==========================================
-        // 8. MESAJLAŞMA (HAM❤️ & ÖZEL SOHBET)
-        // ==========================================
-        function switchChat(target) {
-            activeChat = target;
-            renderChat();
         }
 
         function sendMessage(e) {
@@ -990,14 +1144,17 @@
             renderGoals();
             renderHomeworks();
             renderStatsAndLeaderboard();
+            renderPlaylist();
             renderChat();
             lucide.createIcons();
         }
 
         window.onload = function () {
-            loadData();
             applyTheme();
             renderAll();
+            if (typeof window.initCloudSync === 'function') {
+                window.initCloudSync();
+            }
         };
     </script>
 </body>
