@@ -878,23 +878,23 @@
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-extrabold flex items-center gap-2">
                         <i data-lucide="cloud" class="w-5 h-5 text-sky-500"></i>
-                        İnternet Kaydı (Firebase'siz)
+                        Canlı İnternet Eşitleme
                     </h3>
                     <button type="button" onclick="closeCloudSyncModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
                 <p class="text-xs text-slate-600 leading-relaxed">
-                    Tüm verilerin <strong>jsonblob.com</strong> üzerinde otomatik saklanır. Aşağıdaki <strong>Bulut Kodu</strong>nu arkadaşlarının cihazına yapıştırırsanız hepiniz aynı veriyi canlı görürsünüz!
+                    Hesap veya şifre yok! Sadece <strong>aynı oda adını</strong> (örneğin: <code>ham-ders-7b</code>) üç arkadaş da yazıp <strong>Bağlan</strong> deyin. Planlar, ödevler ve mesajlar <strong>direkt</strong> birbirinize gider!
                 </p>
                 <div class="space-y-2">
-                    <label class="text-[11px] font-bold text-slate-500 block">Ortak Bulut Kodu (Link / ID)</label>
-                    <input id="cloud-sync-id-input" type="text" placeholder="Örn: 1345678901234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-400">
-                    <div id="cloud-sync-status" class="text-[11px] font-semibold text-emerald-600 hidden">✓ Bulut bağlı</div>
+                    <label class="text-[11px] font-bold text-slate-500 block">Ortak Oda Adı (İstediğiniz bir isim)</label>
+                    <input id="cloud-sync-id-input" type="text" placeholder="Örn: ham-ders-7b" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-400">
+                    <div id="cloud-sync-status" class="text-[11px] font-semibold text-emerald-600 hidden">✓ Canlı bağlı</div>
                 </div>
                 <div class="flex flex-wrap justify-between gap-2 pt-1">
                     <button type="button" onclick="createNewCloudRoom()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500/15 text-sky-700 hover:bg-sky-500/25 transition">
-                        Yeni Kod Oluştur
+                        Rastgele Oda Oluştur
                     </button>
                     <div class="flex gap-2">
                         <button type="button" onclick="syncFromCloudNow()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-black/5 hover:bg-black/10 transition">
@@ -1035,7 +1035,7 @@
         let pomodoroIsBreak = false;
         let pomodoroInterval = null;
         const CLOUD_ID_STORAGE_KEY = 'ham_cloud_blob_id_v1';
-        let cloudBlobId = localStorage.getItem(CLOUD_ID_STORAGE_KEY) || '';
+        let cloudBlobId = localStorage.getItem(CLOUD_ID_STORAGE_KEY) || 'ham-ders-7a';
         let cloudSaveTimer = null;
 
         function buildStateSnapshot() {
@@ -1077,51 +1077,60 @@
         async function pushToCloud(snapshot) {
             if (!cloudBlobId) return;
             try {
-                await fetch(`https://jsonblob.com/api/jsonBlob/${encodeURIComponent(cloudBlobId)}`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                    body: JSON.stringify(snapshot || buildStateSnapshot())
+                // Büyük resimler olmadan hafif canlı veri gönder
+                const s = snapshot || buildStateSnapshot();
+                const lightPayload = {
+                    goals: s.goals,
+                    homeworks: s.homeworks,
+                    messages: s.messages,
+                    weeklyArchive: s.weeklyArchive,
+                    writtenExams: s.writtenExams,
+                    subjectTargets: s.subjectTargets,
+                    trialExams: s.trialExams,
+                    userThemes: s.userThemes,
+                    userDarkMode: s.userDarkMode,
+                    userRewards: s.userRewards
+                };
+                await fetch(`https://ntfy.sh/ham_app_${encodeURIComponent(cloudBlobId)}`, {
+                    method: 'POST',
+                    body: JSON.stringify(lightPayload)
                 });
             } catch (err) {
-                console.warn('İnternete kaydedilemedi:', err);
+                console.warn('İnternete gönderilemedi:', err);
             }
         }
 
         async function pullFromCloud(silent = true) {
             if (!cloudBlobId) return;
             try {
-                const res = await fetch(`https://jsonblob.com/api/jsonBlob/${encodeURIComponent(cloudBlobId)}`, {
-                    headers: { 'Accept': 'application/json' }
-                });
+                const res = await fetch(`https://ntfy.sh/ham_app_${encodeURIComponent(cloudBlobId)}/json?poll=1&since=24h`);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const data = await res.json();
-                window.applyCloudState(data);
-                if (!silent) showToast('İnternetteki güncel veriler alındı! ✓');
+                const text = await res.text();
+                const lines = text.trim().split('\n').filter(Boolean);
+                if (lines.length === 0) {
+                    if (!silent) showToast('Henüz bu odada yeni veri yok.');
+                    return;
+                }
+                const lastEvent = JSON.parse(lines[lines.length - 1]);
+                if (lastEvent && lastEvent.message) {
+                    const data = JSON.parse(lastEvent.message);
+                    window.applyCloudState(data);
+                    if (!silent) showToast('Güncel veriler alındı! ✓');
+                }
             } catch (err) {
-                if (!silent) showToast('Bulut verisi çekilemedi. Kodu kontrol et.');
+                if (!silent) showToast('Oda verisi çekilemedi.');
             }
         }
 
-        async function createNewCloudRoom() {
-            try {
-                const res = await fetch('https://jsonblob.com/api/jsonBlob', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                    body: JSON.stringify(buildStateSnapshot())
-                });
-                const locationUrl = res.headers.get('Location') || '';
-                const parts = locationUrl.split('/');
-                const newId = parts[parts.length - 1];
-                if (!newId) throw new Error('Kod alınamadı');
-                cloudBlobId = newId;
-                localStorage.setItem(CLOUD_ID_STORAGE_KEY, newId);
-                const input = document.getElementById('cloud-sync-id-input');
-                if (input) input.value = newId;
-                updateCloudStatusLabel();
-                showToast('Yeni bulut kodu oluşturuldu ve veriler internete kaydedildi! ☁️');
-            } catch (err) {
-                showToast('Bulut kodu oluşturulamadı. İnternet bağlantını kontrol et.');
-            }
+        function createNewCloudRoom() {
+            const rand = 'ham-' + Math.random().toString(36).slice(2, 8);
+            cloudBlobId = rand;
+            localStorage.setItem(CLOUD_ID_STORAGE_KEY, rand);
+            const input = document.getElementById('cloud-sync-id-input');
+            if (input) input.value = rand;
+            updateCloudStatusLabel();
+            pushToCloud(buildStateSnapshot());
+            showToast(`Oda hazır: ${rand} — Arkadaşlarına bu ismi at!`);
         }
 
         function openCloudSyncModal() {
@@ -1709,10 +1718,11 @@
                 <div class="p-3 rounded-2xl border border-black/10 bg-white/80 space-y-2 text-xs shadow-sm">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-bold text-rose-600">${escapeHtml(item.subject)}</span>
-                        <div class="flex items-center gap-2">
-                            <span class="text-[10px] opacity-60">${item.date || ''}</span>
-                            <button onclick="deleteErrorItem(${item.id})" class="text-slate-400 hover:text-rose-500 text-xs" title="Sil">✕</button>
-                        </div>
+                <div class="space-y-2">
+                    <label class="text-[11px] font-bold text-slate-500 block">Ortak Oda Adı (İstediğiniz bir isim)</label>
+                    <input id="cloud-sync-id-input" type="text" placeholder="Örn: ham-ders-7a" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-400">
+                    <div id="cloud-sync-status" class="text-[11px] font-semibold text-emerald-600 hidden">✓ Canlı bağlı</div>
+                </div>
                     </div>
                     ${item.photo ? `<img src="${item.photo}" alt="Hata Sorusu" class="w-full max-h-56 object-contain rounded-xl border border-black/10 bg-slate-50">` : ''}
                     ${item.note ? `<p class="text-[11px] opacity-80">${escapeHtml(item.note)}</p>` : ''}
