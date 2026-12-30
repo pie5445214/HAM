@@ -845,6 +845,30 @@
             </div>
         </div>
 
+        <!-- Şifreli Giriş Modalı -->
+        <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-sm p-4">
+            <div class="bg-white rounded-3xl shadow-2xl border border-black/10 w-full max-w-sm p-6 text-slate-900 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-extrabold flex items-center gap-2">
+                        <i data-lucide="lock" class="w-4 h-4 text-rose-500"></i>
+                        <span id="login-modal-user">Kullanıcı</span> Girişi
+                    </h3>
+                    <button type="button" onclick="closeLoginModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <form onsubmit="verifyLoginPassword(event)" class="space-y-3">
+                    <p class="text-xs text-slate-500">Bu hesap şifre korumalı. Devam etmek için şifreni gir.</p>
+                    <input id="login-password-input" type="password" required placeholder="Şifren..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                    <p id="login-error-msg" class="text-xs font-semibold text-rose-500 hidden">Şifre yanlış, tekrar dene.</p>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Vazgeç</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-500 hover:bg-rose-600 transition">Giriş Yap</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <!-- Firebase'siz İnternet / Bulut Bağlantı Modalı -->
         <div id="cloud-sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-sm p-4">
             <div class="bg-white rounded-3xl shadow-2xl border border-black/10 w-full max-w-md p-6 text-slate-900 space-y-4">
