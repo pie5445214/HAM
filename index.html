@@ -1467,6 +1467,10 @@
 
         // GİRİŞ EKRANI & ÇIKIŞ
         function selectAccount(name) {
+            if (name === 'Meyra') {
+                enterAccount('Meyra');
+                return;
+            }
             try {
                 if (userPasswords && userPasswords[name] && String(userPasswords[name]).trim() !== '') {
                     pendingSwitchUser = name;
